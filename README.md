@@ -4,7 +4,6 @@ Code for the paper
 
 > **Generator-Exact Bilinear Koopman Modelling and Control of Quadrotors on SE(3)**
 > Chandan Kumar Sah, Jishnu Keshavan. Indian Institute of Science, Bengaluru.
-> Under review at *Robotics: Science and Systems (RSS) 2027*.
 
 **Project page:** `docs/` (GitHub Pages). <!-- TODO: add the Pages URL and the arXiv link once public -->
 
