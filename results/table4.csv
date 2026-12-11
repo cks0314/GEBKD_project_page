@@ -1,7 +1,7 @@
-path,ref_peak_speed_mps,ref_peak_tilt_deg,ref_peak_body_rate_radps,rms_cm_NMPC,rms_cm_BMPC,rms_cm_KQLMPC,KQLMPC_diverged_at_s
-Butterfly,1.56,11,0.30,0.358,0.360,0.063,
-Random Spline,3.11,41,2.51,0.986,1.106,2.878,
-Satellite Orbit,4.00,50,3.50,1.290,1.658,9.357,
-Aggressive 3D (I),4.50,59,3.99,1.518,1.868,diverged,8.78
-Aggressive 3D (II),4.50,53,4.01,1.776,2.317,diverged,2.44
-Octahedron,3.00,47,5.00,1.625,2.243,diverged,2.76
+path,ref_peak_speed_mps,ref_peak_tilt_deg,ref_peak_body_rate_radps,rms_cm_NMPC,rms_cm_BMPC
+Butterfly,1.56,11,0.30,0.358,0.360
+Random Spline,3.11,41,2.51,0.986,1.106
+Satellite Orbit,4.00,50,3.50,1.290,1.658
+Aggressive 3D (I),4.50,59,3.99,1.518,1.868
+Aggressive 3D (II),4.50,53,4.01,1.776,2.317
+Octahedron,3.00,47,5.00,1.625,2.243

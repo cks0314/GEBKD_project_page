@@ -1,7 +1,7 @@
 """Shared Gauss-Newton tracking MPC.
 
 The same cost, input bounds, horizon, solver and number of iterations are used for every
-controller; only the prediction model (`gebkcd.predictors`, `gebkcd.kq_lmpc`) changes.
+controller; only the prediction model (`gebkcd.predictors`) changes.
 
 Cost over the horizon k = 1..H (all terms are least-squares residuals):
 
@@ -36,16 +36,13 @@ class MPCConfig:
         self.umax = np.array([T_max_factor*m*g, tau_max, tau_max, tau_max])
 
 
-def make_predictor(kind, cfg, fast_kq=False):
-    """kind: 'bmpc' (GE-BKCD), 'nmpc' (exact rigid body) or 'kq' (KQ-LMPC baseline)."""
+def make_predictor(kind, cfg):
+    """kind: 'bmpc' (GE-BKCD bilinear core) or 'nmpc' (exact rigid body)."""
     args = (cfg.m, cfg.J, cfg.g, cfg.dt, cfg.weights)
     if kind == 'bmpc':
         return BilinearKoopmanPredictor(*args)
     if kind == 'nmpc':
         return RigidBodyPredictor(*args)
-    if kind == 'kq':
-        from .kq_lmpc import KQLMPCPredictor
-        return KQLMPCPredictor(*args, fast=fast_kq)
     raise ValueError(kind)
 
 

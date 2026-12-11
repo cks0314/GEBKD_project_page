@@ -1,0 +1,148 @@
+WEBVTT
+
+00:00:00.800 --> 00:00:03.105
+This video explains GE-BKCD:
+
+00:00:03.105 --> 00:00:09.013
+generator-exact bilinear Koopman modelling and control of quadrotors on SE(3).
+
+00:00:09.863 --> 00:00:11.669
+A quadrotor is a rigid body.
+
+00:00:11.669 --> 00:00:18.183
+Its thrust always points along the body z axis, so the effect of every input depends on the attitude.
+
+00:00:19.033 --> 00:00:27.148
+Koopman theory describes a nonlinear system through a linear operator that acts on functions of the state, called observables.
+
+00:00:27.148 --> 00:00:34.491
+For dynamics x dot equals f of x, the Koopman generator maps an observable h to its rate of change along the flow:
+
+00:00:34.491 --> 00:00:36.165
+the gradient of h times f.
+
+00:00:36.165 --> 00:00:39.385
+This map is linear in h, even when f is nonlinear.
+
+00:00:39.735 --> 00:00:49.806
+If a finite set of observables is invariant, so that every derivative is a linear combination of the set, the lifted state evolves exactly by a linear equation:
+
+00:00:49.806 --> 00:00:51.127
+psi dot equals L psi.
+
+00:00:51.477 --> 00:00:56.011
+With inputs, the vector field becomes f plus input fields times the inputs.
+
+00:00:56.011 --> 00:01:06.709
+The generator is linear in the vector field, so if the input generators also keep the set invariant, the lifted model is bilinear, with constant matrices multiplying the inputs.
+
+00:01:07.059 --> 00:01:13.900
+In practice, these lifts are truncated or fitted to data, and for quadrotors the input coupling is approximated.
+
+00:01:13.900 --> 00:01:18.665
+Its error grows with the body rate, exactly where agile flight needs accuracy.
+
+00:01:19.515 --> 00:01:26.871
+For the quadrotor, no finite set containing the attitude is invariant under the drift, so some remainder is unavoidable.
+
+00:01:26.871 --> 00:01:29.507
+The inputs, however, can be closed exactly.
+
+00:01:29.507 --> 00:01:34.533
+The rate of change of our one hundred and nine observables splits into four terms.
+
+00:01:34.883 --> 00:01:40.515
+A drift generator, a constant thrust matrix, three constant torque matrices, and a drift remainder.
+
+00:01:40.865 --> 00:01:44.148
+The thrust and torque matrices are exact at every attitude.
+
+00:01:44.148 --> 00:01:49.100
+They are written in closed form from the mass and inertia, and nothing is fitted to data.
+
+00:01:49.950 --> 00:01:52.277
+The observables come in eleven classes:
+
+00:01:52.277 --> 00:01:58.782
+the physical state, products of rotation with body rate and velocity, and products of body rate and velocity.
+
+00:01:59.132 --> 00:02:00.816
+The last class is the key.
+
+00:02:00.816 --> 00:02:04.898
+Thrust multiplies each rotation entry by the third column of R.
+
+00:02:04.898 --> 00:02:09.627
+With the constant and R, these products span only twenty-five directions:
+
+00:02:09.627 --> 00:02:11.312
+one plus six plus fifteen.
+
+00:02:11.312 --> 00:02:18.503
+The fifteen spin-two observables, R a b times R c three, close every thrust product with constant coefficients.
+
+00:02:19.353 --> 00:02:21.565
+The resulting matrices are sparse.
+
+00:02:21.565 --> 00:02:27.811
+The thrust matrix has fifty-eight nonzero entries, each plus or minus one over m, or two over m.
+
+00:02:27.811 --> 00:02:32.430
+Each torque matrix has sixteen entries, taken from the inverse inertia.
+
+00:02:32.780 --> 00:02:35.233
+Only five classes carry any drift remainder.
+
+00:02:36.083 --> 00:02:41.182
+That remainder vanishes exactly on the physical states, and whenever the body rate is zero.
+
+00:02:41.532 --> 00:02:46.959
+Elsewhere, an explicit five-term bound in body rate and speed holds at every sampled state.
+
+00:02:46.959 --> 00:02:54.652
+Because each term carries the body rate, lifting the same model along a planned maneuver leaves only the deviation from the plan.
+
+00:02:55.502 --> 00:03:01.817
+For control, we keep a forty-dimensional core that is closed under all three generators, so nothing is lost.
+
+00:03:02.167 --> 00:03:08.235
+The bilinear MPC propagates this core with Runge-Kutta and exact input sensitivities.
+
+00:03:08.235 --> 00:03:16.230
+Nonlinear MPC on the true rigid body and the Koopman baseline KQ-LMPC use the same solver, cost and horizon.
+
+00:03:16.230 --> 00:03:18.657
+Only the prediction model differs.
+
+00:03:19.507 --> 00:03:25.886
+In simulation, we track six references at up to four and a half meters per second and five radians per second.
+
+00:03:26.236 --> 00:03:31.843
+The bilinear MPC stays within six millimeters of nonlinear MPC on every path.
+
+00:03:31.843 --> 00:03:38.396
+KQ-LMPC drifts on the satellite orbit and diverges on the three most aggressive paths.
+
+00:03:38.746 --> 00:03:51.141
+Over the MPC horizon, the bilinear core predicts position fifteen to forty times more accurately than KQ-LMPC, which also needs about one point six times the computation.
+
+00:03:51.991 --> 00:03:58.514
+On hardware, a four hundred and eighty-four gram quadrotor is commanded directly in thrust and body torques.
+
+00:03:58.514 --> 00:04:02.380
+The model runs onboard a Raspberry Pi five at one hundred hertz.
+
+00:04:02.730 --> 00:04:10.712
+On five three-dimensional paths at up to two meters per second, its tracking is statistically equivalent to nonlinear MPC:
+
+00:04:10.712 --> 00:04:13.525
+eight point seven centimeters RMS for both.
+
+00:04:13.875 --> 00:04:23.837
+Lifted along a planned maneuver, it flies a three-hundred-sixty-degree flip at eighteen radians per second, matching the attitude accuracy of nonlinear MPC.
+
+00:04:24.775 --> 00:04:25.406
+In short:
+
+00:04:25.406 --> 00:04:36.636
+exact input matrices from mass and inertia, a confined and bounded remainder, and a compact bilinear MPC that matches nonlinear MPC in simulation and in flight.

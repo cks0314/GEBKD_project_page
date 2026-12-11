@@ -15,7 +15,6 @@ i.e. position, velocity, body rate, a yaw-fixing entry and the thrust axis b3 = 
 
 BilinearKoopmanPredictor : BMPC, the 40-dim lossless core of the GE-BKCD model.
 RigidBodyPredictor       : NMPC, the exact 18-state rigid body.
-(KQ-LMPC lives in gebkcd.kq_lmpc.)
 """
 import numpy as np
 

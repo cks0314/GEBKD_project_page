@@ -103,7 +103,7 @@ def test_reductions_fail_on_reflections():
 
 
 def test_class_block_pattern_matches_figure_2():
-    """Class-to-class blocks of M_tau, M_T and L_f, as drawn in figures/fig_model_hero (gen.py)."""
+    """Class-to-class blocks of M_tau, M_T and L_f, as drawn in Fig. 2 of the paper."""
     cs = gm.CLASS_STARTS
 
     def blocks(M):

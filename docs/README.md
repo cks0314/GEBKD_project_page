@@ -4,8 +4,8 @@ Static page for GitHub Pages: open **Settings → Pages** and choose *Deploy fro
 
 - `index.html`: the page. It uses Bulma 0.9.4, KaTeX, Font Awesome and Academicons from CDNs.
 - `static/css/style.css`: shared stylesheet. Page-specific rules are in a `<style>` block in `index.html`.
-- `static/videos/`: hardware flip (slow motion, white background) and the six simulation videos
-  (made by `scripts/make_video.py`).
+- `static/videos/`: hardware flip (slow motion, white background), the six simulation videos and the
+  narrated video overview with its captions.
 - `static/images/`, `static/pdfs/`: paper figures and the paper PDF.
 
 Before going public, look for `TODO` in `index.html` (arXiv, code and video links). The page

@@ -1,8 +1,5 @@
-# Tested with Python 3.13, numpy 2.5.3, scipy 1.18.1, matplotlib 3.11.2
+# Tested with Python 3.13, numpy 2.5.3, scipy 1.18.1
 numpy>=1.26
 scipy>=1.11
-matplotlib>=3.8
-# KQ-LMPC baseline: the authors' own published package (Rajkumar et al., arXiv:2409.12374)
-kq-lmpc-quadrotor==1.1.2
 # tests
 pytest>=7

@@ -1,11 +1,11 @@
-"""Closed-loop simulations of Table IV: six references x {NMPC, BMPC, KQ-LMPC}.
+"""Closed-loop simulations of Table IV: six references x {NMPC, BMPC}.
 
-Writes results/runs/<path>_<controller>.pkl (full logs, used by plot_tracking.py and
-make_video.py) and results/table4.csv, and prints the RMS position error.
+Writes results/runs/<path>_<controller>.pkl (full logs) and results/table4.csv, and prints
+the RMS position error.
 
-    python scripts/run_simulation.py                                  # everything (~30-60 min)
+    python scripts/run_simulation.py                                  # everything (~3 min)
     python scripts/run_simulation.py --paths Butterfly --controllers bmpc,nmpc
-    python scripts/run_simulation.py --jobs 3                         # parallel processes
+    python scripts/run_simulation.py --jobs 2                         # parallel processes
 """
 import argparse
 import csv
@@ -38,7 +38,7 @@ def _one(args):
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument('--paths', default=','.join(PATHS), help='comma-separated path names')
-    ap.add_argument('--controllers', default='nmpc,bmpc,kq', help='comma-separated: nmpc, bmpc, kq')
+    ap.add_argument('--controllers', default='nmpc,bmpc', help='comma-separated: nmpc, bmpc')
     ap.add_argument('--out', default=os.path.join(ROOT, 'results'))
     ap.add_argument('--jobs', type=int, default=1)
     a = ap.parse_args()
@@ -68,14 +68,11 @@ def main():
         with open(fn, 'w', newline='') as fh:
             wr = csv.writer(fh)
             wr.writerow(['path', 'ref_peak_speed_mps', 'ref_peak_tilt_deg', 'ref_peak_body_rate_radps',
-                         'rms_cm_NMPC', 'rms_cm_BMPC', 'rms_cm_KQLMPC', 'KQLMPC_diverged_at_s'])
+                         'rms_cm_NMPC', 'rms_cm_BMPC'])
             for p in PATHS:
                 e = envelope(p)
-                kq = res[(p, 'kq')]
                 wr.writerow([p, f"{e['v']:.2f}", f"{e['tilt']:.0f}", f"{e['w']:.2f}",
-                             f"{res[(p, 'nmpc')]['rms']:.3f}", f"{res[(p, 'bmpc')]['rms']:.3f}",
-                             'diverged' if kq['div'] else f"{kq['rms']:.3f}",
-                             f"{kq['tdiv']:.2f}" if kq['div'] else ''])
+                             f"{res[(p, 'nmpc')]['rms']:.3f}", f"{res[(p, 'bmpc')]['rms']:.3f}"])
         print('wrote', os.path.relpath(fn))
 
 

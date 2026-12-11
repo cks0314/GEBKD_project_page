@@ -1,4 +1,4 @@
-"""The drift remainder e_f and its bound (Proposition 12, Fig. 5).
+"""The drift remainder e_f and its bound (Proposition 12).
 
     e_f(x) = dPsi/dt|_drift - L_f Psi(x)
 
@@ -15,19 +15,15 @@ The script
   1. maximises the Cq gain over SO(3) (c_q = 5/(2 sqrt 2)),
   2. checks the closed-form remainder blocks against e_f computed from the model,
   3. samples SO(3) x {|w| <= 6, |v| <= 5}: worst ratio |e_f| / bound and per-block ratios,
-  4. draws Fig. 5: (a) |e_f| vs |w| at |v| = 2 m/s against the bound, (b) per-class maximum.
+  4. reports the largest remainder per class at |w| = 6 rad/s, |v| = 5 m/s.
 
-    python scripts/remainder_bound.py [--out figures/generated]
+    python scripts/remainder_bound.py
 """
-import argparse
 import os
 import sys
 
-import matplotlib
-matplotlib.use('Agg')
-import matplotlib.pyplot as plt          # noqa: E402
-import numpy as np                       # noqa: E402
-from scipy.optimize import minimize      # noqa: E402
+import numpy as np
+from scipy.optimize import minimize
 
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..')
 sys.path.insert(0, ROOT)
@@ -60,10 +56,6 @@ def blocks(R, w, v):
 
 
 def main():
-    ap = argparse.ArgumentParser()
-    ap.add_argument('--out', default=os.path.join(ROOT, 'figures', 'generated'))
-    a = ap.parse_args()
-    os.makedirs(a.out, exist_ok=True)
     rng = np.random.default_rng(2)
 
     # 1. c_q
@@ -123,35 +115,7 @@ def main():
     print(f'3. worst |e_f| / bound over |w| <= 6, |v| <= 5: {worst:.3f}')
     print('   per-block worst ratio (<= 1):', {k: round(float(v), 4) for k, v in blk.items()})
 
-    # 4. figure
-    Ws = np.linspace(0.05, 6, 60)
-    mx = []
-    md = []
-    for W in Ws:
-        vals = []
-        for _ in range(400):
-            R = Rq(rng.normal(size=4))
-            u = rng.normal(size=3)
-            u /= np.linalg.norm(u)
-            d = rng.normal(size=3)
-            d /= np.linalg.norm(d)
-            b = blocks(R, W*u, 2*d)
-            vals.append(np.sqrt(sum(np.sum(x**2) for x in b.values())))
-        mx.append(max(vals))
-        md.append(np.median(vals))
-    plt.rcParams.update({'pdf.fonttype': 42, 'svg.fonttype': 'none', 'font.size': 8, 'font.family': 'sans-serif',
-                         'axes.linewidth': 0.6})
-    fig, (a1, a2) = plt.subplots(1, 2, figsize=(7.0, 2.5))
-    a1.plot(Ws, bound(Ws, 2), color='k', lw=1.4, label='bound (Prop. 12)')
-    a1.plot(Ws, mx, color='#E8900C', lw=1.4, label='measured max')
-    a1.plot(Ws, md, color='#E8900C', lw=1.0, ls='--', label='measured median')
-    a1.set_yscale('log')
-    a1.set_xlabel(r'angular rate $\|\omega\|$ (rad/s)')
-    a1.set_ylabel(r'remainder $\|e_f\|$')
-    a1.set_title(r'(a) Remainder vs. bound ($\|v\|=2$ m/s)', fontsize=8.5)
-    a1.legend(frameon=False, fontsize=7)
-    a1.grid(True, ls=':', lw=0.4)
-    cls = ['$C_1$', '$C_2$', '$C_3$', '$C_4$', '$C_5$', '$C_6$', '$C_7$', '$C_8$', '$C_9$', '$C_{10}$', '$C_q$']
+    # 4. per-class maximum
     mxc = dict(C6=0, C7=0, C8=0, C9=0, q=0)
     for _ in range(4000):
         R = Rq(rng.normal(size=4))
@@ -162,28 +126,8 @@ def main():
         b = blocks(R, 6*u, 5*d)
         for k in mxc:
             mxc[k] = max(mxc[k], np.linalg.norm(b[k]))
-    h = [0, 0, 0, 0, 0, mxc['C6'], mxc['C7'], mxc['C8'], mxc['C9'], 0, mxc['q']]
-    cols = ['#2e7d32' if x == 0 else '#E8900C' for x in h]
-    a2.bar(range(11), [max(x, 0.02) for x in h], color=cols, edgecolor='k', lw=0.4)
-    a2.set_yscale('log')
-    a2.set_xticks(range(11))
-    a2.set_xticklabels(cls, fontsize=7)
-    a2.set_ylabel(r'max $\|e_f\|$ per class')
-    a2.set_title(r'(b) Confinement ($\|\omega\|=6$, $\|v\|=5$)', fontsize=8.5)
-    for i, x in enumerate(h):
-        if x == 0:
-            a2.text(i, 0.03, '0', ha='center', va='bottom', fontsize=7, color='#2e7d32')
-    a2.grid(True, axis='y', ls=':', lw=0.4)
-    for ax in (a1, a2):
-        for s in ('top', 'right'):
-            ax.spines[s].set_visible(False)
-    fig.tight_layout()
-    out = os.path.join(a.out, 'fig_remainder')
-    for ext in ('pdf', 'png', 'svg'):
-        fig.savefig(f'{out}.{ext}', dpi=200)
     print('4. per-class max at |w| = 6, |v| = 5:', {k: round(float(v), 1) for k, v in mxc.items()},
           ' bound(6, 5) =', round(bound(6, 5), 1))
-    print('   wrote', os.path.relpath(out) + '.{pdf,png,svg}')
 
 
 if __name__ == '__main__':

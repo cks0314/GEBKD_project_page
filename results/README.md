@@ -4,10 +4,9 @@ Outputs of the scripts. Everything here can be regenerated (see the main README)
 
 | File | Written by | Contents |
 |---|---|---|
-| `table4.csv` | `run_simulation.py` | Table IV: reference envelope, RMS error (cm) per controller, KQ-LMPC divergence time |
+| `table4.csv` | `run_simulation.py` | Table IV: reference envelope and RMS error (cm) of NMPC and BMPC |
 | `runs/<path>_<controller>.pkl` | `run_simulation.py` | full closed-loop log of one run (below) |
-| `openloop_N12.pkl`, `openloop_N50.pkl` | `openloop_compare.py` | Fig. 6a: median open-loop errors per body rate, 12 and 50 steps |
-| `timing.pkl` | `timing.py` | Fig. 6b: per-step solve times (ms), keyed by (controller, iterations) |
+| `timing.pkl` | `timing.py` | per-step solve times (ms), keyed by (controller, iterations) |
 
 Each `runs/*.pkl` is a dict:
 

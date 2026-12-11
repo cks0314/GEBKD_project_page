@@ -17,21 +17,21 @@ from .mpc import MPCConfig, GaussNewtonMPC, make_predictor
 from .references import ref_fn, run_length, flat_attitude
 from .rigid_body import RigidBody
 
-CONTROLLERS = {'bmpc': 'BMPC (GE-BKCD)', 'nmpc': 'NMPC', 'kq': 'KQ-LMPC'}
+CONTROLLERS = {'bmpc': 'BMPC (GE-BKCD)', 'nmpc': 'NMPC'}
 
 
 def default_config():
     return MPCConfig(SIM_MASS, SIM_INERTIA, GRAVITY)
 
 
-def simulate(kind, path, cfg=None, duration=None, t_skip=1.0, diverge_at=5.0, fast_kq=False, verbose=False):
+def simulate(kind, path, cfg=None, duration=None, t_skip=1.0, diverge_at=5.0, verbose=False):
     """Run one closed loop. Returns a dict with
 
     tr (positions), Rs (attitudes), ts (times), er (position error), w, tilt, speed,
     U (applied inputs), rms (cm, inf if diverged), div, tdiv, sec (wall time), steps.
     """
     cfg = cfg or default_config()
-    pred = make_predictor(kind, cfg, fast_kq=fast_kq)
+    pred = make_predictor(kind, cfg)
     mpc = GaussNewtonMPC(pred, cfg)
     body = RigidBody(cfg.m, cfg.J, cfg.g)
     H, dt = cfg.H, cfg.dt

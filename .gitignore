@@ -5,9 +5,3 @@ __pycache__/
 .ipynb_checkpoints/
 .venv/
 venv/
-# rendered videos (large; regenerate with scripts/make_video.py)
-videos/
-# LaTeX build files
-*.aux
-*.log
-*.synctex.gz
