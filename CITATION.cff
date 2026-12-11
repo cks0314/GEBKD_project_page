@@ -1,0 +1,22 @@
+cff-version: 1.2.0
+message: "If you use this code, please cite the paper."
+title: "GE-BKCD: Generator-Exact Bilinear Koopman Modelling and Control of Quadrotors on SE(3)"
+authors:
+  - family-names: Sah
+    given-names: Chandan Kumar
+    affiliation: "Indian Institute of Science, Bengaluru"
+  - family-names: Keshavan
+    given-names: Jishnu
+    affiliation: "Indian Institute of Science, Bengaluru"
+version: 1.0.0
+date-released: 2026-12-10
+preferred-citation:
+  type: conference-paper
+  title: "Generator-Exact Bilinear Koopman Modelling and Control of Quadrotors on SE(3)"
+  authors:
+    - family-names: Sah
+      given-names: Chandan Kumar
+    - family-names: Keshavan
+      given-names: Jishnu
+  year: 2027
+  notes: "Under review at Robotics: Science and Systems (RSS) 2027"

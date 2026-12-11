@@ -1,0 +1,59 @@
+\documentclass[border=0pt]{standalone}
+\usepackage{amsmath,amssymb,bm}
+\usepackage{times}
+\usepackage{xcolor,tikz}
+\usetikzlibrary{calc}
+% force 10-pt design CM math fonts at every size
+\DeclareFontShape{OML}{cmm}{m}{it}{<->cmmi10}{}
+\DeclareFontShape{OML}{cmm}{b}{it}{<->cmmib10}{}
+\DeclareFontShape{OT1}{cmr}{m}{n}{<->cmr10}{}
+\DeclareFontShape{OT1}{cmr}{bx}{n}{<->cmbx10}{}
+\DeclareFontShape{OMS}{cmsy}{m}{n}{<->cmsy10}{}
+\DeclareFontShape{OMS}{cmsy}{b}{n}{<->cmbsy10}{}
+\DeclareFontShape{OMX}{cmex}{m}{n}{<->cmex10}{}
+\DeclareMathSizes{10}{10}{8}{8}
+\DeclareMathSizes{9}{9}{8}{8}
+\DeclareMathSizes{8.5}{8.5}{8}{8}
+\DeclareMathSizes{8}{8}{8}{8}
+\definecolor{INK}{HTML}{1D2433}\definecolor{MUTE}{HTML}{5B6472}
+\definecolor{E1}{HTML}{257DE0}\definecolor{E2}{HTML}{F47230}\definecolor{E3}{HTML}{00A884}
+\definecolor{E4}{HTML}{E09A00}\definecolor{E5}{HTML}{E2669A}\definecolor{E6}{HTML}{008A17}
+\definecolor{REM}{HTML}{C0392B}\definecolor{EMPTY}{HTML}{EEF0F3}
+\definecolor{GP}{HTML}{475569}\definecolor{GR}{HTML}{7C3AED}\definecolor{GW}{HTML}{8B5A2B}\definecolor{GQ}{HTML}{BE185D}
+\newcommand{\legitem}[5]{\fill[#3] (#1,#2-1pt) rectangle ($(#1,#2)+(9pt,8pt)$);\node[anchor=base west,inner sep=0pt] at ($(#1,#2)+(13pt,0)$) {#5};}
+\begin{document}
+\color{INK}
+\begin{tikzpicture}[x=1pt,y=1pt,scale=1.00375,every node/.style={transform shape}]
+\useasboundingbox (0pt,0pt) rectangle (500pt,-288pt);
+% equation
+\node[anchor=base,font=\fontsize{10}{12}\selectfont] at (250pt,-16pt)
+ {$\dot{\bm{\Psi}}(\bm{x})=\big(\bm{L}_{f}+\bm{M}_{T}\,T+\textstyle\sum_{i=1}^{3}\bm{M}_{\tau_i}\,\tau_i\big)\,\bm{\Psi}(\bm{x})+\bm{e}_{\!f}(\bm{x}),\qquad \bm{\Psi}\in\mathbb{R}^{109}$};
+\input{grids.tex}
+% entry legend
+\begin{scope}[font=\fontsize{8.5}{10}\selectfont]
+\node[anchor=base west,inner sep=0pt,font=\fontsize{9}{10}\selectfont\bfseries] at (18pt,-199pt) {Input matrices (exact)};
+\legitem{18pt}{-213pt}{E1}{1}{torque: $\kappa_l=(\bm{J}^{-1})_{li}$}
+\legitem{18pt}{-226pt}{E2}{2}{thrust: $1/m$ or $2/m$}
+\legitem{18pt}{-239pt}{E3}{3}{thrust, via SO(3) identities: $\pm1/m$}
+\node[anchor=base west,inner sep=0pt,font=\fontsize{9}{10}\selectfont\bfseries] at (186pt,-199pt) {Drift matrix $\bm{L}_{f}$};
+\legitem{186pt}{-213pt}{E4}{4}{kinematics: $\pm1$}
+\legitem{186pt}{-226pt}{E5}{5}{inertia: coefficients of $\dot{\bm{\omega}}_{\!f}(\bm{\omega})$}
+\legitem{186pt}{-239pt}{E6}{6}{gravity: $-g$}
+\node[anchor=base west,inner sep=0pt,font=\fontsize{9}{10}\selectfont\bfseries] at (346pt,-199pt) {Remainder $\bm{e}_{\!f}$};
+\legitem{346pt}{-213pt}{REM}{}{nonzero row of $\bm{e}_{\!f}$}
+\node[anchor=base west,text=MUTE,inner sep=0pt] at (359pt,-226pt) {zero on $C_{1}$--$C_{5}$ and $C_{10}$};
+\node[anchor=base west,text=MUTE,inner sep=0pt] at (359pt,-239pt) {bounded; dropped by the predictor};
+\end{scope}
+% class legend
+\newcommand{\clsbox}[6]{%
+ \fill[#3!7] (#1,-252pt) rectangle (#2,-286pt);
+ \draw[#3!45,line width=0.6pt] (#1,-252pt) rectangle (#2,-286pt);
+ \node[anchor=base,text=#3,font=\fontsize{8.5}{10}\selectfont] at ($(#1,0)!0.5!(#2,0)+(0,-263pt)$) {#4};
+ \node[anchor=base,text=#3,font=\fontsize{9}{10}\selectfont] at ($(#1,0)!0.5!(#2,0)+(0,-279pt)$) {#5};}
+\usetikzlibrary{calc}
+\clsbox{6pt}{170pt}{GP}{Physical rows (19)}{$C_{1}\!:1\enspace C_{2}\!:R_{ij}\enspace C_{3}\!:p_k\enspace C_{4}\!:\omega_l\enspace C_{5}\!:v_l$}{}
+\clsbox{176pt}{270pt}{GR}{Rotation products (54)}{$C_{6}\!:R_{ij}\omega_k\enspace C_{7}\!:R_{ij}v_k$}{}
+\clsbox{276pt}{410pt}{GW}{Rate / velocity products (21)}{$C_{8}\!:\omega_a\omega_b\enspace C_{9}\!:\omega_av_b\enspace C_{10}\!:v_av_b$}{}
+\clsbox{416pt}{494pt}{GQ}{Thrust obs.\ (15)}{$C_{q}\!:R_{ab}R_{c3}$}{}
+\end{tikzpicture}
+\end{document}

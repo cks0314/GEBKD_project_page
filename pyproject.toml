@@ -1,0 +1,22 @@
+[build-system]
+requires = ["setuptools>=64"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "gebkcd"
+version = "1.0.0"
+description = "Generator-exact bilinear Koopman model and MPC of quadrotors on SE(3) (simulation code of the GE-BKCD paper)"
+readme = "README.md"
+requires-python = ">=3.10"
+dependencies = ["numpy>=1.26", "scipy>=1.11", "matplotlib>=3.8"]
+
+[project.optional-dependencies]
+baseline = ["kq-lmpc-quadrotor==1.1.2"]
+test = ["pytest>=7"]
+
+[tool.setuptools]
+packages = ["gebkcd"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+filterwarnings = ["ignore::RuntimeWarning"]

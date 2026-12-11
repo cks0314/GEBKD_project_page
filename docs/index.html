@@ -1,0 +1,545 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+
+    <title>GE-BKCD: Generator-Exact Bilinear Koopman Modelling and Control of Quadrotors on SE(3)</title>
+    <meta name="description"
+          content="Project page for GE-BKCD: an exact bilinear Koopman model of the quadrotor on SE(3), with a certified drift remainder and onboard torque-level MPC.">
+    <meta property="og:title" content="GE-BKCD: Generator-Exact Bilinear Koopman Modelling and Control of Quadrotors">
+    <meta property="og:description" content="Constant input matrices exact at every attitude, a certified drift remainder, and 100 Hz onboard bilinear MPC that flies a 360° flip at 18 rad/s.">
+    <meta property="og:image" content="static/images/flip_poster.jpg">
+    <link rel="icon" type="image/png" href="static/images/favicon.png">
+
+    <!-- KaTeX -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css">
+    <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"></script>
+    <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/contrib/auto-render.min.js"
+        onload="renderMathInElement(document.body, {
+            delimiters: [
+                {left: '$$', right: '$$', display: true},
+                {left: '$', right: '$', display: false}
+            ],
+            ignoredTags: ['script', 'noscript', 'style', 'textarea', 'pre', 'code']
+        });"></script>
+
+    <!-- Fonts -->
+    <link href="https://fonts.googleapis.com/css?family=Google+Sans|Noto+Sans" rel="stylesheet">
+
+    <!-- Bulma / icons -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bulma@0.9.4/css/bulma.min.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.6.0/css/all.min.css">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/jpswalsh/academicons@1/css/academicons.min.css">
+
+    <link rel="stylesheet" href="static/css/style.css">
+
+    <!-- Page-specific additions (tables, video tabs); colours match the paper's figures -->
+    <style>
+        .c-bmpc { color: #2f6fd0; } .c-nmpc { color: #1b9e5a; } .c-kq { color: #eb6834; }
+        .tabs.is-toggle li.is-active a { background: #2f6fd0; border-color: #2f6fd0; }
+        .eq-block { background: #fafafa; border: 1px solid #f3f4f6; border-radius: 8px; padding: 0.25rem 1rem; margin: 0.75rem 0 1rem; overflow-x: auto; }
+        .res-table { width: 100%; font-size: 0.92rem; }
+        .res-table th, .res-table td { text-align: center !important; vertical-align: middle; white-space: nowrap; }
+        .res-table th:first-child, .res-table td:first-child { text-align: left !important; }
+        .res-table th .katex { text-transform: none; }
+        .res-table td.ours { color: #2f6fd0; font-weight: 600; }
+        .res-table td.fail { color: #dc2626; }
+        .count { font-size: 1.6rem; font-weight: 700; color: #111827; line-height: 1.2; }
+        .video-frame { width: 100%; display: block; border-radius: 12px; box-shadow: 0 8px 24px rgba(0,0,0,.08); }
+        .teaser-wrap { max-width: 760px; margin: 0 auto; }
+        .split-eq { font-size: 1.15rem; overflow-x: auto; margin: 0.25rem 0 1rem; }
+        .channel-strip { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); border: 1px solid #e5e7eb; border-radius: 12px; overflow: hidden; background: #fff; }
+        .channel { padding: 1rem 1.15rem 1.1rem; border-top: 4px solid var(--ch); display: flex; flex-direction: column; gap: 0.5rem; }
+        .channel + .channel { border-left: 1px solid #e5e7eb; }
+        .channel .ch-name { font-weight: 700; color: var(--ch); text-transform: uppercase; letter-spacing: 0.08em; font-size: 0.8rem; }
+        .channel p { font-size: 0.94rem; color: #374151; flex: 1; }
+        .channel .verdict { align-self: flex-start; font-size: 0.78rem; font-weight: 700; color: var(--ch); border: 1.5px solid var(--ch); border-radius: 999px; padding: 0.1rem 0.65rem; }
+        .contrib-list { border-top: 1px solid #e5e7eb; }
+        .contrib-row { display: grid; grid-template-columns: 64px minmax(0, 1fr) 150px; gap: 1.25rem; align-items: center; padding: 1rem 0.25rem; border-bottom: 1px solid #e5e7eb; }
+        .contrib-row .c-num { font-size: 2rem; font-weight: 700; color: transparent; -webkit-text-stroke: 1.2px #2f6fd0; line-height: 1; }
+        .contrib-row p { color: #4b5563; font-size: 0.95rem; }
+        .contrib-row .c-key { text-align: right; font-size: 1.5rem; font-weight: 700; color: #2f6fd0; line-height: 1.1; }
+        .contrib-row .c-key small { display: block; font-size: 0.75rem; font-weight: 500; color: #6b7280; }
+        @media (max-width: 768px) {
+            .channel-strip { grid-template-columns: 1fr; }
+            .channel + .channel { border-left: none; border-top: 4px solid var(--ch); }
+            .contrib-row { grid-template-columns: 44px minmax(0, 1fr); }
+            .contrib-row .c-key { grid-column: 2; text-align: left; }
+        }
+    </style>
+</head>
+
+<body>
+
+<!-- ===================================================== HERO -->
+<section class="hero">
+    <div class="hero-body">
+        <div class="container is-max-desktop has-text-centered">
+            <h1 class="title is-2 publication-title">
+                GE-BKCD: Generator-Exact Bilinear Koopman<br>Modelling and Control of Quadrotors on SE(3)
+            </h1>
+
+            <div class="is-size-5 publication-authors">
+                <span class="author-block">Chandan Kumar Sah</span>,&nbsp;
+                <span class="author-block">Jishnu Keshavan</span>
+            </div>
+            <div class="is-size-6 publication-authors mt-1">
+                Department of Mechanical Engineering, Indian Institute of Science, Bengaluru
+            </div>
+            <div class="is-size-6 publication-authors mt-1">
+                Robotics: Science and Systems (RSS) 2027 &middot; under review
+            </div>
+
+            <div class="buttons is-centered mt-4">
+                <a href="static/pdfs/GE_BKCD_RSS.pdf" target="_blank" class="button is-dark is-rounded">
+                    <span class="icon"><i class="fas fa-file-pdf"></i></span><span>Paper</span>
+                </a>
+                <!-- TODO: replace with arXiv URL -->
+                <a href="#" class="button is-dark is-rounded">
+                    <span class="icon"><i class="ai ai-arxiv"></i></span><span>arXiv</span>
+                </a>
+                <!-- TODO: replace with repository URL -->
+                <a href="#" class="button is-dark is-rounded">
+                    <span class="icon"><i class="fab fa-github"></i></span><span>Code</span>
+                </a>
+                <a href="#video" class="button is-dark is-rounded">
+                    <span class="icon"><i class="fab fa-youtube"></i></span><span>Video</span>
+                </a>
+                <a href="#citation" class="button is-dark is-rounded">
+                    <span class="icon"><i class="fas fa-quote-right"></i></span><span>BibTeX</span>
+                </a>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- TEASER -->
+<section class="section section-compact">
+    <div class="container is-max-desktop">
+        <div class="teaser-wrap">
+            <video class="teaser-video" autoplay muted loop playsinline preload="auto" poster="static/images/flip_poster.jpg">
+                <source src="static/videos/flip_hardware_bmpc_slowmo.mp4" type="video/mp4">
+            </video>
+            <p class="figure-caption">
+                A planned <strong>360&deg; flip at 18 rad/s</strong> on hardware (0.2&times; slow motion). The bilinear MPC computes collective
+                thrust and body torques <span class="highlight">on board at 100 Hz</span>, with no attitude or rate controller underneath.
+            </p>
+        </div>
+    </div>
+</section>
+
+<!-- ===================================================== ABSTRACT -->
+<section class="section section-compact" id="abstract">
+    <div class="container is-max-desktop">
+        <h2 class="title is-3 has-text-centered">Abstract</h2>
+        <div class="content has-text-justified">
+            <p>
+                We prove that <span class="highlight">every finite Koopman model of a quadrotor carries a drift remainder</span>: no finite
+                space of observables containing the attitude is invariant under the rigid-body drift. The inputs, however, close exactly.
+                Thrust and torques act bilinearly through <strong class="text-accent">constant matrices that are exact at every attitude</strong>,
+                and closing the complete quadratic dictionary on SE(3) costs <strong class="text-accent">exactly 15 spin-two observables</strong>,
+                a number we prove necessary and sufficient. The resulting 109-dimensional model has a remainder that is
+                <span class="highlight">zero on the physical coordinates and explicitly bounded</span>; lifted along a planned manoeuvre, it
+                depends only on the deviation from the plan. In simulation the bilinear MPC tracks within <strong>0.61 cm</strong> of an
+                exact-plant NMPC at up to 4.5 m/s. On hardware it runs <strong>on board at 100 Hz</strong> in thrust and torques, matches NMPC
+                over 30 flights, and flies a <strong>360&deg; flip at 18 rad/s</strong>.
+            </p>
+        </div>
+    </div>
+</section>
+
+<!-- ===================================================== VIDEO OVERVIEW -->
+<section class="section section-compact" id="video">
+    <div class="container is-max-desktop">
+        <h2 class="title is-3 has-text-centered">Video overview</h2>
+        <div class="teaser-wrap" style="max-width:100%">
+            <video class="teaser-video" controls preload="metadata" playsinline poster="static/images/explainer_poster.jpg">
+                <source src="static/videos/GE-BKCD_explainer.mp4" type="video/mp4">
+                <track kind="captions" src="static/videos/GE-BKCD_explainer.vtt" srclang="en" label="English">
+            </video>
+            <p class="figure-caption">A four-minute narrated walk through the paper: the exact model, its observables and matrices,
+                the remainder bound, the bilinear MPC, and the simulation and hardware results. Captions are available in the player.</p>
+        </div>
+    </div>
+</section>
+
+<!-- ===================================================== MOTIVATION -->
+<section class="section section-compact" id="motivation">
+    <div class="container is-max-desktop">
+        <h2 class="title is-3 is-spaced has-text-centered">Motivation</h2>
+        <p class="subtitle has-text-centered is-6">
+            <em>If no finite Koopman model of a quadrotor can be exact, what can be made exact, and how large is the rest?</em>
+        </p>
+
+        <p class="has-text-centered mb-1" style="color:#4b5563;">The generator is linear in the vector field, so every observable evolves as a sum of three channels:</p>
+        <div class="split-eq">
+            $$\frac{d}{dt}h \;=\; \underbrace{\color{#dc2626}{L_f\,h}}_{\textsf{drift}} \;+\; \underbrace{\color{#2563eb}{T\,L_{b_T}h}}_{\textsf{thrust}} \;+\; \underbrace{\color{#7c3aed}{\textstyle\sum_i \tau_i\,L_{b_{\tau_i}}h}}_{\textsf{torques}}$$
+        </div>
+
+        <div class="channel-strip">
+            <div class="channel" style="--ch:#dc2626;">
+                <div class="ch-name">Drift</div>
+                <p>$\dot R = R[\omega]_\times$ feeds $R \to R\omega \to R\omega\omega \to \cdots$ without end. A steady spin makes $R_{ij}(t)$
+                    oscillate at any frequency, which <strong>no finite linear ODE can reproduce</strong>.</p>
+                <span class="verdict">never closes &rarr; bound it</span>
+            </div>
+            <div class="channel" style="--ch:#2563eb;">
+                <div class="ch-name">Thrust</div>
+                <p>Acts along the body axis $Re_3$. Freezing that direction at hover, as a linear lift must, costs a direction error of
+                    $2\sin(\theta/2)$: <strong>52% at 30&deg; of tilt</strong>.</p>
+                <span class="verdict">closes exactly with +15 observables</span>
+            </div>
+            <div class="channel" style="--ch:#7c3aed;">
+                <div class="ch-name">Torques</div>
+                <p>A constant-coefficient derivative in $\omega$ that <strong>lowers the degree by one</strong>, so every image stays inside
+                    the dictionary.</p>
+                <span class="verdict">closes exactly</span>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- ===================================================== CONTRIBUTIONS -->
+<section class="section section-compact" id="contributions">
+    <div class="container is-max-desktop">
+        <h2 class="title is-3 is-spaced has-text-centered">Contributions</h2>
+        <p class="subtitle has-text-centered is-6">Close what can be closed, bound what cannot. Every matrix is built from $m$, $J$ and $g$; <span class="highlight">nothing is fitted to data</span>.</p>
+
+        <div class="contrib-list">
+            <div class="contrib-row">
+                <span class="c-num">01</span>
+                <div>
+                    <h4 class="title is-5 mb-1">Exact bilinear input coupling</h4>
+                    <p>Thrust and torques enter through constant matrices that are <span class="highlight">exact at every attitude</span>, with a
+                        proof that no finite attitude lift closes the drift.</p>
+                </div>
+                <span class="c-key">exact<small>at every attitude</small></span>
+            </div>
+            <div class="contrib-row">
+                <span class="c-num">02</span>
+                <div>
+                    <h4 class="title is-5 mb-1">The price of completeness</h4>
+                    <p>Closing the complete quadratic dictionary under thrust needs <span class="highlight">exactly 15 spin-two observables</span>,
+                        proved necessary and sufficient by Peter&ndash;Weyl.</p>
+                </div>
+                <span class="c-key">15<small>observables, no fewer</small></span>
+            </div>
+            <div class="contrib-row">
+                <span class="c-num">03</span>
+                <div>
+                    <h4 class="title is-5 mb-1">A certified remainder</h4>
+                    <p>The drift remainder is <span class="highlight">zero on the physical rows</span> with an explicit five-term bound; lifted
+                        along a planned manoeuvre, it depends only on the deviation.</p>
+                </div>
+                <span class="c-key">0<small>on $R, p, \omega, v$</small></span>
+            </div>
+            <div class="contrib-row">
+                <span class="c-num">04</span>
+                <div>
+                    <h4 class="title is-5 mb-1">Torque-level MPC on board</h4>
+                    <p>Statistically equivalent to an exact-plant NMPC over 30 flights, and a <span class="highlight">360&deg; flip at 18 rad/s</span>
+                        with the same attitude accuracy.</p>
+                </div>
+                <span class="c-key">100 Hz<small>Raspberry Pi 5</small></span>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- ===================================================== METHOD -->
+<section class="section section-compact" id="method">
+    <div class="container is-max-desktop">
+        <h2 class="title is-3 is-spaced has-text-centered">Method</h2>
+        <p class="subtitle has-text-centered is-6">
+            State $x = (R, p, \omega, v)$ with $\dot R = R[\omega]_\times$, $\dot p = v$, $J\dot\omega = \tau - \omega\times J\omega$ and
+            $m\dot v = TRe_3 - mg\,e_3$.
+        </p>
+
+        <h3 class="title is-4 mt-4">1. The exact bilinear model</h3>
+        <div class="content">
+            <p>Torque lowers the degree in $\omega$ by one; thrust replaces one velocity factor by an entry of $Re_3$. Over the dictionary
+                $\Psi \in \mathbb R^{109}$ this gives an <span class="highlight">identity, not an approximation</span> (Theorem 9):</p>
+            <div class="eq-block">$$\dot\Psi(x) = \Big(L_f + M_T\,T + \sum_{i=1}^{3} M_{\tau_i}\tau_i\Big)\Psi(x) + e_f(x).$$</div>
+            <p>$M_T$ and $M_{\tau_i}$ are <strong class="text-accent">constant and exact at every attitude</strong>. Every modelling error of the
+                lift sits in the drift remainder $e_f$, which the controller drops. The model stays in continuous time because over one sample
+                $e^{\Delta t(A+uM)}$ contains $u^2$ and higher powers; it is discretised only inside the controller.</p>
+        </div>
+
+        <h3 class="title is-4 mt-5">2. Observables and the price of completeness</h3>
+        <div class="content">
+            <p>The base dictionary is the constant, the position, and every monomial of degree at most two in $(R, \omega, v)$ that is at most
+                linear in $R$. Closing thrust adds <strong>one more class</strong>.</p>
+        </div>
+        <div class="table-container">
+            <table class="table is-fullwidth is-hoverable res-table">
+                <thead><tr><th>Family</th><th>Classes</th><th>Observables</th><th>#</th></tr></thead>
+                <tbody>
+                    <tr><td><strong>Physical rows</strong></td><td>$C_1$&ndash;$C_5$</td><td>$1,\ R_{ij},\ p_k,\ \omega_l,\ v_l$</td><td>19</td></tr>
+                    <tr><td><strong>Rotation products</strong></td><td>$C_6, C_7$</td><td>$R_{ij}\omega_k,\ R_{ij}v_k$</td><td>54</td></tr>
+                    <tr><td><strong>Rate / velocity products</strong></td><td>$C_8$&ndash;$C_{10}$</td><td>$\omega_a\omega_b,\ \omega_a v_b,\ v_a v_b$</td><td>21</td></tr>
+                    <tr><td><strong class="highlight">Thrust observables (spin two)</strong></td><td>$C_q$</td><td>$q_{abc} = R_{ab}R_{c3}$</td><td>15</td></tr>
+                    <tr><td><strong>Full dictionary $\Psi$</strong></td><td></td><td></td><td><strong>109</strong></td></tr>
+                </tbody>
+            </table>
+        </div>
+        <div class="content">
+            <p>Under thrust, $R_{ij}v_k \mapsto R_{ij}R_{k3}/m$. These products are matrix coefficients of $R\otimes R$, which splits into
+                spin 0, 1 and 2, contributing $1 + 6 + 15$ dimensions. The spin-0 and spin-1 parts are already spanned by $\{1, R_{mn}\}$ through the
+                cofactor identity of SO(3); <span class="highlight">only the 15 spin-two dimensions are new</span>. So exactly 15 observables are
+                needed (Theorem 4), and no fewer suffice (Corollary 8).</p>
+        </div>
+
+        <h3 class="title is-4 mt-5">3. What the Koopman matrices look like</h3>
+        <div class="content">
+            <p>Each generator acts on the dictionary class by class. For diagonal inertia, each $M_{\tau_i}$ has <strong>16</strong> nonzeros,
+                $M_T$ has <strong>58</strong> (46 equal to $1/m$, 9 to $-1/m$, 3 to $2/m$), and $L_f$ has <strong>40</strong>. The thrust observables
+                have zero rows in every input matrix; <span class="highlight">their drift goes entirely to the remainder</span>.</p>
+        </div>
+        <img class="result-figure" src="static/images/model_structure.png" alt="Block structure of the torque, thrust and drift matrices over the observable classes" style="width: 100%;">
+        <p class="figure-caption">
+            <strong>Figure 2.</strong> Block structure of the exact bilinear model. Row $i$ is an observable class; a coloured cell in column $j$
+            means the generator maps $C_i$ into $C_j$, coloured by the value of its entries. The red column marks the classes with a
+            <span class="highlight">nonzero drift remainder</span>.
+        </p>
+
+        <h3 class="title is-4 mt-5">4. A certified drift remainder</h3>
+        <div class="content">
+            <p>Every remainder term carries a factor of $\omega$, so $e_f$ vanishes in pure translation and is bounded at every attitude, with
+                <span class="highlight">no small-rate assumption</span> (Proposition 12):</p>
+            <div class="eq-block">$$\|e_f(x)\| \le c_q\|\omega\| + c_6\|\omega\|^2 + \sqrt2\,\|\omega\|\|v\| + c_J\|\omega\|^2\|v\| + 2c_J\|\omega\|^3 =: \bar e(\|\omega\|, \|v\|).$$</div>
+            <p>Position is itself a coordinate of $\Psi$, so any feedback that is ISS on the lifted model inherits an
+                <strong class="text-accent">explicit position-tracking bound</strong> (Theorem 13). The ISS property and the rate and speed envelope
+                are hypotheses; they are not proved for the MPC used here.</p>
+        </div>
+        <img class="result-figure" src="static/images/remainder.png" alt="Measured drift remainder against the certified bound" style="width: 60%;">
+        <p class="figure-caption">
+            <strong>Figure 5.</strong> (a) Measured $\|e_f\|$ against the bound, which is <strong>never violated</strong>. (b) Per-class maximum: the
+            physical rows and $C_{10}$ are exactly zero.
+        </p>
+
+    </div>
+</section>
+
+<!-- ===================================================== SIMULATION -->
+<section class="section section-compact" id="results">
+    <div class="container is-max-desktop">
+        <h2 class="title is-3 is-spaced has-text-centered">Simulation: within <span class="text-accent">0.61 cm</span> of an exact-plant NMPC</h2>
+        <p class="subtitle has-text-centered is-6">
+            One Gauss&ndash;Newton solver ($H = 12$, $\Delta t = 0.02$ s, three iterations), one cost and one set of input bounds; only the
+            <span class="highlight">prediction model differs</span>. <span class="c-bmpc"><strong>BMPC</strong></span> (ours),
+            <span class="c-nmpc"><strong>NMPC</strong></span> with the exact plant (an upper bound), and
+            <span class="c-kq"><strong>KQ-LMPC</strong></span>, a truncated analytical Koopman model.
+        </p>
+
+        <div class="tabs is-toggle is-small is-centered is-toggle-rounded mb-3">
+            <ul>
+                <li class="is-active" data-group="sim" data-tab="butterfly"><a>Butterfly</a></li>
+                <li data-group="sim" data-tab="spline"><a>Random spline</a></li>
+                <li data-group="sim" data-tab="satellite"><a>Satellite orbit</a></li>
+                <li data-group="sim" data-tab="agg1"><a>Aggressive 3D (I)</a></li>
+                <li data-group="sim" data-tab="agg2"><a>Aggressive 3D (II)</a></li>
+                <li data-group="sim" data-tab="octa"><a>Octahedron</a></li>
+            </ul>
+        </div>
+        <div class="tab-panel" data-group="sim" data-panel="butterfly"><video class="video-frame" muted loop playsinline preload="metadata"><source src="static/videos/sim_butterfly.mp4" type="video/mp4"></video></div>
+        <div class="tab-panel" data-group="sim" data-panel="spline" style="display:none;"><video class="video-frame" muted loop playsinline preload="metadata"><source src="static/videos/sim_random_spline.mp4" type="video/mp4"></video></div>
+        <div class="tab-panel" data-group="sim" data-panel="satellite" style="display:none;"><video class="video-frame" muted loop playsinline preload="metadata"><source src="static/videos/sim_satellite_orbit.mp4" type="video/mp4"></video></div>
+        <div class="tab-panel" data-group="sim" data-panel="agg1" style="display:none;"><video class="video-frame" muted loop playsinline preload="metadata"><source src="static/videos/sim_aggressive_3d_i.mp4" type="video/mp4"></video></div>
+        <div class="tab-panel" data-group="sim" data-panel="agg2" style="display:none;"><video class="video-frame" muted loop playsinline preload="metadata"><source src="static/videos/sim_aggressive_3d_ii.mp4" type="video/mp4"></video></div>
+        <div class="tab-panel" data-group="sim" data-panel="octa" style="display:none;"><video class="video-frame" muted loop playsinline preload="metadata"><source src="static/videos/sim_octahedron.mp4" type="video/mp4"></video></div>
+        <p class="figure-caption">Real-time playback. BMPC, NMPC and KQ-LMPC side by side against the dashed reference, with the position error
+            below. <strong>KQ-LMPC diverges on the three fastest references</strong> (marked &times;).</p>
+
+        <h3 class="title is-5 has-text-centered mt-5">Table 1 &middot; RMS position error (cm), nominal plant</h3>
+        <div class="table-container">
+            <table class="table is-fullwidth is-hoverable res-table">
+                <thead><tr><th>Trajectory</th><th>$v_{\max}$ (m/s)</th><th>Tilt (&deg;)</th><th>$\|\omega\|_{\max}$ (rad/s)</th><th>NMPC</th><th class="c-bmpc">BMPC (ours)</th><th>KQ-LMPC</th></tr></thead>
+                <tbody>
+                    <tr><td>Butterfly</td><td>1.6</td><td>11</td><td>0.3</td><td>0.36</td><td class="ours">0.36</td><td>0.06*</td></tr>
+                    <tr><td>Random spline</td><td>3.1</td><td>42</td><td>2.5</td><td>0.99</td><td class="ours">1.11</td><td>2.88</td></tr>
+                    <tr><td>Satellite orbit</td><td>4.0</td><td>50</td><td>3.5</td><td>1.29</td><td class="ours">1.66</td><td>9.36</td></tr>
+                    <tr><td>Aggressive 3D (I)</td><td>4.5</td><td>59</td><td>4.0</td><td>1.52</td><td class="ours">1.87</td><td class="fail">diverged</td></tr>
+                    <tr><td>Aggressive 3D (II)</td><td>4.5</td><td>53</td><td>4.0</td><td>1.78</td><td class="ours">2.32</td><td class="fail">diverged</td></tr>
+                    <tr><td>Octahedron (edges)</td><td>3.0</td><td>47</td><td>5.0</td><td>1.63</td><td class="ours">2.24</td><td class="fail">diverged</td></tr>
+                </tbody>
+            </table>
+        </div>
+        <p class="figure-caption">*Within KQ-LMPC&rsquo;s $\|\omega\| &lt; 1/\sqrt2$ rad/s envelope, where NMPC attains a lower common cost; the lower position
+            error reflects a different trade-off, not better model fidelity.</p>
+
+        <img class="result-figure mt-5" src="static/images/sim_traj3d.png" alt="Closed-loop 3D tracking in simulation for five references" style="width: 100%;">
+        <p class="figure-caption"><strong>Figure 3.</strong> Closed-loop tracking, ordered by peak body rate. <span class="highlight">BMPC and NMPC overlap the reference on
+            every path</span>; KQ-LMPC drifts off the satellite orbit and diverges on the aggressive path and the octahedron.</p>
+
+    </div>
+</section>
+
+<!-- ===================================================== HARDWARE -->
+<section class="section section-compact" id="hardware">
+    <div class="container is-max-desktop">
+        <h2 class="title is-3 is-spaced has-text-centered">Hardware: torque-level MPC on board at <span class="text-accent">100 Hz</span></h2>
+        <div class="columns is-vcentered mt-4">
+            <div class="column is-6">
+                <h3 class="title is-4 mb-3">The platform</h3>
+                <div class="content">
+                    <p>A <strong>0.484 kg</strong> quadrotor (4S, 53 mm rotor offset) carrying a <strong>Kakute H7 Mini</strong> running PX4 v1.17
+                        and a <strong>Raspberry Pi 5</strong>, which runs the MPC on board.</p>
+                    <ul>
+                        <li>The MPC commands <span class="highlight">collective thrust and body torques directly</span> through PX4&rsquo;s offboard
+                            interface, bypassing its position, attitude and rate controllers.</li>
+                        <li>Model matrices come from the measured mass and the bifilar-pendulum inertia
+                            $J = \mathrm{diag}(0.920, 1.212, 1.113)\times10^{-3}$ kg m&sup2;. <strong>Nothing is fitted to flight data.</strong></li>
+                        <li>Qualisys markers give position and heading, fused with the IMU by PX4; the MPC receives state estimates at
+                            <strong class="text-accent">100 Hz</strong> and gyro data at 250 Hz.</li>
+                        <li>Both controllers share one C++ Gauss&ndash;Newton solver ($\Delta t = 10$ ms, $H = 40$) with the same cost, bounds,
+                            delay compensation and disturbance observers; <span class="highlight">only the prediction model differs</span>.</li>
+                    </ul>
+                </div>
+            </div>
+            <div class="column is-6">
+                <img class="result-gif" src="static/images/quadrotor.jpg" alt="The 0.484 kg quadrotor with propeller guards, motion-capture markers, a Raspberry Pi 5 and a 4S battery">
+                <p class="figure-caption">The quadrotor used in all hardware experiments, with propeller guards and motion-capture markers.</p>
+            </div>
+        </div>
+
+        <h3 class="title is-4 mt-5">Path tracking: statistically equivalent to NMPC (30 flights)</h3>
+        <div class="table-container">
+            <table class="table is-fullwidth is-hoverable res-table">
+                <thead><tr><th>Path</th><th>$v_{\max}$ (m/s)</th><th>Tilt (&deg;)</th><th class="c-bmpc">BMPC (cm)</th><th>NMPC (cm)</th><th>$p$</th></tr></thead>
+                <tbody>
+                    <tr><td>Octahedron</td><td>1.41</td><td>21.4</td><td class="ours">8.3 &plusmn; 1.6</td><td>8.8 &plusmn; 0.1</td><td>0.62</td></tr>
+                    <tr><td>Cruise</td><td>2.12</td><td>23.3</td><td class="ours">12.0 &plusmn; 0.9</td><td>11.7 &plusmn; 0.6</td><td>0.73</td></tr>
+                    <tr><td>Lissajous (3,4,7)</td><td>2.00</td><td>18.1</td><td class="ours">7.0 &plusmn; 0.3</td><td>7.0 &plusmn; 0.2</td><td>0.97</td></tr>
+                    <tr><td>Lorenz</td><td>1.25</td><td>18.3</td><td class="ours">8.3 &plusmn; 0.4</td><td>8.1 &plusmn; 0.4</td><td>0.66</td></tr>
+                    <tr><td>Satellite</td><td>1.40</td><td>16.6</td><td class="ours">8.1 &plusmn; 0.7</td><td>7.9 &plusmn; 0.4</td><td>0.63</td></tr>
+                    <tr><td><strong>All 30 runs</strong></td><td></td><td></td><td class="ours">8.73</td><td>8.70</td><td>0.93</td></tr>
+                </tbody>
+            </table>
+        </div>
+        <p class="figure-caption">3D RMS error, mean &plusmn; s.d. over three runs. Path-averaged difference <strong class="text-accent">0.03 cm</strong> (90% CI [&minus;0.41, 0.46] cm),
+            within a &plusmn;0.6 cm equivalence margin. Median solve time on the Pi 5: <strong class="text-accent">2.79 ms</strong>.</p>
+
+        <img class="result-figure mt-5" src="static/images/hw_paths.png" alt="Hardware 3D paths flown by BMPC and NMPC" style="width: 100%;">
+        <p class="figure-caption"><strong>Figure 7.</strong> Reference (dashed) and all three flown runs per controller, BMPC (blue) and NMPC (green).</p>
+        <img class="result-figure mt-4" src="static/images/hw_error.png" alt="Hardware position error over each path" style="width: 100%;">
+        <p class="figure-caption"><strong>Figure 8.</strong> Position error over each path. The two controllers&rsquo; errors rise and fall together,
+            so <span class="highlight">the error is set by the path and the vehicle, not by the prediction model</span>.</p>
+
+        <h3 class="title is-4 mt-5">A planned 360&deg; flip at 18 rad/s</h3>
+        <div class="content">
+            <p>The offline plan climbs, rolls 360&deg; about the body $x$-axis in 0.65 s at a peak of 18 rad/s (1030&deg;/s), and recovers. BMPC uses
+                the 52-dim model along the plan; NMPC uses the rigid body in the same error coordinates. <span class="highlight">The MPC alone stabilises the vehicle
+                throughout, including while inverted.</span></p>
+        </div>
+        <img class="result-figure" src="static/images/hw_flip.png" alt="Flip path in the roll plane, roll angle and attitude error" style="width: 100%;">
+        <p class="figure-caption"><strong>Figure 9.</strong> All recovered flips: (a) path in the roll plane, (b) roll angle, (c) attitude error
+            relative to the plan. Dashed: the plan; shaded: the planned roll.</p>
+        <div class="columns mt-4">
+            <div class="column"><div class="box insight-box"><h4 class="title is-5 mb-2">15.5&deg; vs 14.9&deg;</h4><p>Peak roll attitude error, BMPC vs NMPC ($p = 0.68$).</p></div></div>
+            <div class="column"><div class="box insight-box"><h4 class="title is-5 mb-2">9.5&deg; vs 9.4&deg;</h4><p>RMS roll attitude error; peak roll rate 17.9&ndash;18.2 rad/s against 18.0 planned.</p></div></div>
+            <div class="column"><div class="box insight-box"><h4 class="title is-5 mb-2">5.1 ms</h4><p>Median solve time of the 52-dim model along the plan, on the Pi 5.</p></div></div>
+        </div>
+    </div>
+</section>
+
+<!-- ===================================================== DISCUSSION -->
+<section class="section section-compact" id="discussion">
+    <div class="container is-max-desktop">
+        <h2 class="title is-3 has-text-centered">Takeaways and Limitations</h2>
+        <div class="columns">
+            <div class="column is-7">
+                <div class="content">
+                    <ul>
+                        <li><span class="highlight">Truncation is a theorem, not a design flaw.</span> No finite attitude lift closes the drift, so the useful
+                            question is which parts can be exact and how large the rest is.</li>
+                        <li><strong>Exact inputs matter at high tilt.</strong> Exact bilinear coupling removes the $2\sin(\theta/2)$ thrust-direction
+                            error at every attitude.</li>
+                        <li><strong>Completeness has a precise price.</strong> Fifteen spin-two observables, no more and no fewer.</li>
+                        <li><span class="highlight">Plans move the remainder.</span> Lifting along a planned manoeuvre makes it depend on the deviation, not the
+                            rate, which makes an 18 rad/s flip predictable.</li>
+                    </ul>
+                </div>
+            </div>
+            <div class="column is-5">
+                <div class="box insight-box">
+                    <h4 class="title is-5 mb-3"><i class="fas fa-triangle-exclamation mr-2 icon-accent"></i>Limitations</h4>
+                    <ul style="list-style: disc; margin-left: 1.1rem;">
+                        <li>Rigid-body physics only; speed-dependent aerodynamics set the hardware error floor.</li>
+                        <li>The tracking bound assumes an ISS controller within a rate and speed envelope.</li>
+                        <li>No computational advantage over NMPC is claimed on hardware.</li>
+                        <li>Online adaptation of a residual force, and certifying the closed loop, are next.</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- ===================================================== CITATION -->
+<section class="section section-compact" id="citation">
+    <div class="container is-max-desktop content">
+        <div class="is-flex is-justify-content-space-between is-align-items-center">
+            <h2 class="title is-3 mb-0">BibTeX</h2>
+            <button class="button is-small is-rounded is-light" id="copy-bib">
+                <span class="icon"><i class="far fa-copy"></i></span><span>Copy</span>
+            </button>
+        </div>
+<pre class="mt-3"><code id="bibtex">@misc{sah2027gebkcd,
+  title  = {Generator-Exact Bilinear Koopman Modelling and Control of Quadrotors on SE(3)},
+  author = {Sah, Chandan Kumar and Keshavan, Jishnu},
+  year   = {2027},
+  note   = {Under review at Robotics: Science and Systems (RSS)}
+}</code></pre>
+    </div>
+</section>
+
+<footer class="footer">
+    <div class="content has-text-centered">
+        <p>&copy; 2026 Chandan Kumar Sah and Jishnu Keshavan &middot; Indian Institute of Science</p>
+    </div>
+</footer>
+
+<script>
+    // Tabbed simulation videos: show one reference at a time and play it from the start.
+    function playPanel(panel) {
+        panel.querySelectorAll('video').forEach(v => { v.currentTime = 0; v.play().catch(() => {}); });
+    }
+    document.querySelectorAll('li[data-tab]').forEach(tab => {
+        tab.addEventListener('click', () => {
+            const g = tab.dataset.group;
+            document.querySelectorAll(`li[data-tab][data-group="${g}"]`).forEach(t => t.classList.toggle('is-active', t === tab));
+            document.querySelectorAll(`.tab-panel[data-group="${g}"]`).forEach(p => {
+                const on = p.dataset.panel === tab.dataset.tab;
+                p.style.display = on ? '' : 'none';
+                p.querySelectorAll('video').forEach(v => v.pause());
+                if (on) playPanel(p);
+            });
+        });
+    });
+
+    // Play visible videos, pause off-screen ones.
+    if ('IntersectionObserver' in window) {
+        const io = new IntersectionObserver(entries => {
+            entries.forEach(e => {
+                const panel = e.target.closest('.tab-panel');
+                if (panel && panel.style.display === 'none') return;
+                if (e.isIntersecting) { e.target.play().catch(() => {}); } else { e.target.pause(); }
+            });
+        }, { threshold: 0.2 });
+        document.querySelectorAll('video').forEach(v => io.observe(v));
+    }
+
+    // Copy BibTeX.
+    document.getElementById('copy-bib').addEventListener('click', () => {
+        navigator.clipboard.writeText(document.getElementById('bibtex').innerText).then(() => {
+            const label = document.querySelector('#copy-bib span:last-child');
+            label.textContent = 'Copied';
+            setTimeout(() => (label.textContent = 'Copy'), 1500);
+        });
+    });
+</script>
+
+</body>
+</html>
