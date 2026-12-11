@@ -64,25 +64,6 @@ python -m pytest            # 38 tests, about 10 s
 python scripts/verify_model.py
 ```
 
-## Reproducing the paper
-
-| Paper | Script | Output | Time* |
-|---|---|---|---|
-| §IX-A: sparsity counts, ranks 22/25, failure on det R = −1, input channels exact, zero remainder rows, core closure | `scripts/verify_model.py` | console | 1 s |
-| Prop. 12, Fig. 5: remainder bound, c_q² = 25/8, worst ratio 0.92 | `scripts/remainder_bound.py` | `figures/generated/fig_remainder.*` | 20 s |
-| Prop. 17, Table III: model along a planned roll | `scripts/refframe_check.py` | console | 20 s |
-| Table IV: peak speed / tilt / body rate of each reference | `scripts/reference_envelopes.py` | console | 2 s |
-| Table IV: closed-loop RMS error, NMPC / BMPC / KQ-LMPC | `scripts/run_simulation.py` | `results/table4.csv`, `results/runs/*.pkl` | 6 min (`--jobs 3`: 2–3 min) |
-| Figs. 3 and 4: paths in 3D, error vs time | `scripts/plot_tracking.py` | `figures/generated/fig_traj3d.*`, `fig_normerror.*` | 10 s |
-| Fig. 6a: open-loop prediction error vs body rate | `scripts/openloop_compare.py` | `figures/generated/fig_olcompare.*` | 2 min |
-| Fig. 6b: computation time per control step | `scripts/timing.py` | `figures/generated/fig_comptime.*` | 3 min |
-| Simulation videos (project page) | `scripts/make_video.py --all` | `videos/*.mp4` | 6 min |
-
-\*Single core of a recent laptop CPU.
-
-Every script takes `--help`. The plotting scripts read the saved results, so figures can be
-redrawn without rerunning the simulations (`--plot-only` for the open-loop and timing scripts).
-
 ### Table IV (reproduced, `results/table4.csv`)
 
 RMS position error (cm) on the nominal plant. The first second is excluded. Paths with a loop
@@ -161,11 +142,7 @@ print(out['rms'], 'cm')
 - **Hardware experiments.** The flight code (PX4 v1.17 on a Kakute H7 Mini, Raspberry Pi 5 companion,
   Qualisys motion capture) is not part of this release. <!-- TODO: add the hardware stack if it is to be released -->
 
-## Project page
 
-`docs/` is a static site: Bulma and KaTeX from CDNs, with videos and images under `docs/static/`.
-To publish it, open **Settings → Pages** and choose *Deploy from a branch*, `main`, folder `/docs`.
-Before making it public, look for `TODO` in `docs/index.html` (arXiv, code and video links).
 
 ## Citation
 
