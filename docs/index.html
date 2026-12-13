@@ -41,6 +41,11 @@
         .tabs.is-toggle li.is-active a { background: #2f6fd0; border-color: #2f6fd0; }
         .eq-block { background: #fafafa; border: 1px solid #f3f4f6; border-radius: 8px; padding: 0.25rem 1rem; margin: 0.75rem 0 1rem; overflow-x: auto; }
         .res-table { width: 100%; font-size: 0.92rem; }
+        .hw-label { display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.35rem; font-size: 0.9rem; }
+        .hw-chip { padding: 0.1rem 0.7rem; border-radius: 999px; font-weight: 600; color: #fff; }
+        .hw-bmpc { background: #2f6fd0; }
+        .hw-nmpc { background: #1b9e5a; }
+        .hw-rms { color: #4a4a4a; }
         .res-table th, .res-table td { text-align: center !important; vertical-align: middle; white-space: nowrap; }
         .res-table th:first-child, .res-table td:first-child { text-align: left !important; }
         .res-table th .katex { text-transform: none; }
@@ -155,7 +160,7 @@
     <div class="container is-max-desktop">
         <h2 class="title is-3 has-text-centered">Video overview</h2>
         <div class="teaser-wrap" style="max-width:100%">
-            <video class="teaser-video" controls preload="metadata" playsinline poster="static/images/explainer_poster.jpg">
+            <video class="teaser-video no-auto" controls preload="metadata" playsinline poster="static/images/explainer_poster.jpg">
                 <source src="static/videos/GE-BKCD_explainer.mp4" type="video/mp4">
                 <track kind="captions" src="static/videos/GE-BKCD_explainer.vtt" srclang="en" label="English">
             </video>
@@ -421,6 +426,85 @@
         <p class="figure-caption">3D RMS error, mean &plusmn; s.d. over three runs. Path-averaged difference <strong class="text-accent">0.03 cm</strong> (90% CI [&minus;0.41, 0.46] cm),
             within a &plusmn;0.6 cm equivalence margin. Median solve time on the Pi 5: <strong class="text-accent">2.79 ms</strong>.</p>
 
+        <h3 class="title is-4 mt-5">Flight videos: BMPC and NMPC side by side</h3>
+        <p class="mb-3">One flight per controller on each of the five paths, played together in real time. The overlay marks the vehicle and
+            traces the path it flies. <span class="highlight">The two controllers fly the same paths with the same accuracy.</span></p>
+        <div class="tabs is-toggle is-small is-centered is-toggle-rounded mb-3">
+            <ul>
+                <li class="is-active" data-group="hw" data-tab="octahedron"><a>Octahedron</a></li>
+                <li data-group="hw" data-tab="cruise"><a>Cruise</a></li>
+                <li data-group="hw" data-tab="lissajous"><a>Lissajous (3,4,7)</a></li>
+                <li data-group="hw" data-tab="lorenz"><a>Lorenz</a></li>
+                <li data-group="hw" data-tab="satellite"><a>Satellite</a></li>
+            </ul>
+        </div>
+        <div class="tab-panel" data-group="hw" data-panel="octahedron">
+            <div class="columns is-variable is-2 mb-0">
+                <div class="column is-6">
+                    <div class="hw-label"><span class="hw-chip hw-bmpc">BMPC (ours)</span><span class="hw-rms">3D RMS 8.3 &plusmn; 1.6 cm</span></div>
+                    <video class="video-frame" muted loop playsinline controls preload="none" poster="static/images/hw_posters/hw_octahedron_bmpc.jpg"><source src="static/videos/hw_octahedron_bmpc.mp4" type="video/mp4"></video>
+                </div>
+                <div class="column is-6">
+                    <div class="hw-label"><span class="hw-chip hw-nmpc">NMPC</span><span class="hw-rms">3D RMS 8.8 &plusmn; 0.1 cm</span></div>
+                    <video class="video-frame" muted loop playsinline controls preload="none" poster="static/images/hw_posters/hw_octahedron_nmpc.jpg"><source src="static/videos/hw_octahedron_nmpc.mp4" type="video/mp4"></video>
+                </div>
+            </div>
+            <p class="figure-caption">An octahedron-edge tour, 15 s per loop; peak flown speed 1.41 m/s. RMS is the mean &plusmn; s.d. over three runs.</p>
+        </div>
+        <div class="tab-panel" data-group="hw" data-panel="cruise" style="display:none;">
+            <div class="columns is-variable is-2 mb-0">
+                <div class="column is-6">
+                    <div class="hw-label"><span class="hw-chip hw-bmpc">BMPC (ours)</span><span class="hw-rms">3D RMS 12.0 &plusmn; 0.9 cm</span></div>
+                    <video class="video-frame" muted loop playsinline controls preload="none" poster="static/images/hw_posters/hw_cruise_bmpc.jpg"><source src="static/videos/hw_cruise_bmpc.mp4" type="video/mp4"></video>
+                </div>
+                <div class="column is-6">
+                    <div class="hw-label"><span class="hw-chip hw-nmpc">NMPC</span><span class="hw-rms">3D RMS 11.7 &plusmn; 0.6 cm</span></div>
+                    <video class="video-frame" muted loop playsinline controls preload="none" poster="static/images/hw_posters/hw_cruise_nmpc.jpg"><source src="static/videos/hw_cruise_nmpc.mp4" type="video/mp4"></video>
+                </div>
+            </div>
+            <p class="figure-caption">A random closed cruise path flown twice in 38 s, the fastest path; peak flown speed 2.12 m/s. RMS is the mean &plusmn; s.d. over three runs.</p>
+        </div>
+        <div class="tab-panel" data-group="hw" data-panel="lissajous" style="display:none;">
+            <div class="columns is-variable is-2 mb-0">
+                <div class="column is-6">
+                    <div class="hw-label"><span class="hw-chip hw-bmpc">BMPC (ours)</span><span class="hw-rms">3D RMS 7.0 &plusmn; 0.3 cm</span></div>
+                    <video class="video-frame" muted loop playsinline controls preload="none" poster="static/images/hw_posters/hw_lissajous_bmpc.jpg"><source src="static/videos/hw_lissajous_bmpc.mp4" type="video/mp4"></video>
+                </div>
+                <div class="column is-6">
+                    <div class="hw-label"><span class="hw-chip hw-nmpc">NMPC</span><span class="hw-rms">3D RMS 7.0 &plusmn; 0.2 cm</span></div>
+                    <video class="video-frame" muted loop playsinline controls preload="none" poster="static/images/hw_posters/hw_lissajous_nmpc.jpg"><source src="static/videos/hw_lissajous_nmpc.mp4" type="video/mp4"></video>
+                </div>
+            </div>
+            <p class="figure-caption">A (3, 4, 7)-frequency Lissajous knot, 45 s; peak flown speed 2.00 m/s. RMS is the mean &plusmn; s.d. over three runs.</p>
+        </div>
+        <div class="tab-panel" data-group="hw" data-panel="lorenz" style="display:none;">
+            <div class="columns is-variable is-2 mb-0">
+                <div class="column is-6">
+                    <div class="hw-label"><span class="hw-chip hw-bmpc">BMPC (ours)</span><span class="hw-rms">3D RMS 8.3 &plusmn; 0.4 cm</span></div>
+                    <video class="video-frame" muted loop playsinline controls preload="none" poster="static/images/hw_posters/hw_lorenz_bmpc.jpg"><source src="static/videos/hw_lorenz_bmpc.mp4" type="video/mp4"></video>
+                </div>
+                <div class="column is-6">
+                    <div class="hw-label"><span class="hw-chip hw-nmpc">NMPC</span><span class="hw-rms">3D RMS 8.1 &plusmn; 0.4 cm</span></div>
+                    <video class="video-frame" muted loop playsinline controls preload="none" poster="static/images/hw_posters/hw_lorenz_nmpc.jpg"><source src="static/videos/hw_lorenz_nmpc.mp4" type="video/mp4"></video>
+                </div>
+            </div>
+            <p class="figure-caption">A path along the Lorenz attractor, 39 s; peak flown speed 1.25 m/s. RMS is the mean &plusmn; s.d. over three runs.</p>
+        </div>
+        <div class="tab-panel" data-group="hw" data-panel="satellite" style="display:none;">
+            <div class="columns is-variable is-2 mb-0">
+                <div class="column is-6">
+                    <div class="hw-label"><span class="hw-chip hw-bmpc">BMPC (ours)</span><span class="hw-rms">3D RMS 8.1 &plusmn; 0.7 cm</span></div>
+                    <video class="video-frame" muted loop playsinline controls preload="none" poster="static/images/hw_posters/hw_satellite_bmpc.jpg"><source src="static/videos/hw_satellite_bmpc.mp4" type="video/mp4"></video>
+                </div>
+                <div class="column is-6">
+                    <div class="hw-label"><span class="hw-chip hw-nmpc">NMPC</span><span class="hw-rms">3D RMS 7.9 &plusmn; 0.4 cm</span></div>
+                    <video class="video-frame" muted loop playsinline controls preload="none" poster="static/images/hw_posters/hw_satellite_nmpc.jpg"><source src="static/videos/hw_satellite_nmpc.mp4" type="video/mp4"></video>
+                </div>
+            </div>
+            <p class="figure-caption">The scaled satellite orbit of the simulations, 38 s; peak flown speed 1.40 m/s. RMS is the mean &plusmn; s.d. over three runs.</p>
+        </div>
+        <div class="has-text-centered mb-2"><button class="button is-small is-rounded" id="hw-restart"><span class="icon"><i class="fas fa-rotate-left"></i></span><span>Restart both</span></button></div>
+
         <img class="result-figure mt-5" src="static/images/hw_paths.png" alt="Hardware 3D paths flown by BMPC and NMPC" style="width: 100%;">
         <p class="figure-caption"><strong>Figure 7.</strong> Reference (dashed) and all three flown runs per controller, BMPC (blue) and NMPC (green).</p>
         <img class="result-figure mt-4" src="static/images/hw_error.png" alt="Hardware position error over each path" style="width: 100%;">
@@ -528,8 +612,13 @@
                 if (e.isIntersecting) { e.target.play().catch(() => {}); } else { e.target.pause(); }
             });
         }, { threshold: 0.2 });
-        document.querySelectorAll('video').forEach(v => io.observe(v));
+        document.querySelectorAll('video:not(.no-auto)').forEach(v => io.observe(v));
     }
+
+    // Restart the two hardware flights of the visible path together.
+    document.getElementById('hw-restart').addEventListener('click', () => {
+        document.querySelectorAll('.tab-panel[data-group="hw"]').forEach(p => { if (p.style.display !== 'none') playPanel(p); });
+    });
 
     // Copy BibTeX.
     document.getElementById('copy-bib').addEventListener('click', () => {
