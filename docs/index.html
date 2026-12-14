@@ -417,17 +417,11 @@
             <div class="column is-6">
                 <h3 class="title is-4 mb-3">The platform</h3>
                 <div class="content">
-                    <p>A <strong>0.484 kg</strong> quadrotor (4S, 53 mm rotor offset) carrying a <strong>Kakute H7 Mini</strong> running PX4 v1.17
-                        and a <strong>Raspberry Pi 5</strong>, which runs the MPC on board.</p>
                     <ul>
-                        <li>The MPC commands <strong>collective thrust and body torques directly</strong> through PX4&rsquo;s offboard
-                            interface, bypassing its position, attitude and rate controllers.</li>
-                        <li>Model matrices come from the measured mass and the bifilar-pendulum inertia
-                            $J = \mathrm{diag}(0.920, 1.212, 1.113)\times10^{-3}$ kg m&sup2;. <strong>Nothing is fitted to flight data.</strong></li>
-                        <li>Qualisys markers give position and heading, fused with the IMU by PX4; the MPC receives state estimates at
-                            <strong class="text-accent">100 Hz</strong> and gyro data at 250 Hz.</li>
-                        <li>Both controllers share one C++ Gauss&ndash;Newton solver ($\Delta t = 10$ ms, $H = 40$) with the same cost, bounds,
-                            delay compensation and disturbance observers; <strong>only the prediction model differs</strong>.</li>
+                        <li>A <strong>0.484 kg</strong> quadrotor with a Raspberry Pi 5 that runs the MPC <strong>on board at 100 Hz</strong>.</li>
+                        <li>The MPC sends <strong>thrust and body torques directly</strong> to PX4, with no attitude or rate controller underneath.</li>
+                        <li>The model uses only the measured mass and inertia; <strong>nothing is fitted to flight data</strong>.</li>
+                        <li>BMPC and NMPC share the same solver and settings; <span class="highlight">only the prediction model differs</span>.</li>
                     </ul>
                 </div>
             </div>
