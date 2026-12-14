@@ -132,17 +132,23 @@ On hardware, a four hundred and eighty-four gram quadrotor is commanded directly
 00:03:58.514 --> 00:04:02.380
 The model runs onboard a Raspberry Pi five at one hundred hertz.
 
-00:04:02.730 --> 00:04:10.712
+00:04:02.730 --> 00:04:10.698
 On five three-dimensional paths at up to two meters per second, its tracking is statistically equivalent to nonlinear MPC:
 
-00:04:10.712 --> 00:04:13.525
+00:04:10.698 --> 00:04:13.506
 eight point seven centimeters RMS for both.
 
-00:04:13.875 --> 00:04:23.837
+00:04:13.506 --> 00:04:17.621
+Here are the two controllers on the fastest path, side by side.
+
+00:04:17.971 --> 00:04:22.984
+The other four paths, shown here with the bilinear MPC, are flown just as cleanly.
+
+00:04:26.971 --> 00:04:36.933
 Lifted along a planned maneuver, it flies a three-hundred-sixty-degree flip at eighteen radians per second, matching the attitude accuracy of nonlinear MPC.
 
-00:04:24.775 --> 00:04:25.406
+00:04:37.871 --> 00:04:38.502
 In short:
 
-00:04:25.406 --> 00:04:36.636
+00:04:38.502 --> 00:04:49.732
 exact input matrices from mass and inertia, a confined and bounded remainder, and a compact bilinear MPC that matches nonlinear MPC in simulation and in flight.
