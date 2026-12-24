@@ -5,10 +5,10 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
 
-    <title>GE-BKCD: Generator-Exact Bilinear Koopman Modelling and Control of Quadrotors on SE(3)</title>
+    <title>Exact Input Coupling with Bounded Drift Residuals: Koopman Modeling and Control of Quadrotors</title>
     <meta name="description"
           content="Project page for GE-BKCD: an exact bilinear Koopman model of the quadrotor on SE(3), with a certified drift remainder and onboard torque-level MPC.">
-    <meta property="og:title" content="GE-BKCD: Generator-Exact Bilinear Koopman Modelling and Control of Quadrotors">
+    <meta property="og:title" content="Exact Input Coupling with Bounded Drift Residuals: Koopman Modeling and Control of Quadrotors">
     <meta property="og:description" content="Constant input matrices exact at every attitude, a certified drift remainder, and 100 Hz onboard bilinear MPC that flies a 360° flip at 18 rad/s.">
     <meta property="og:image" content="static/images/flip_poster.jpg">
     <link rel="icon" type="image/png" href="static/images/favicon.png">
@@ -52,7 +52,9 @@
         .section { overflow-x: clip; }
         img.result-figure { cursor: zoom-in; }
         @media (max-width: 700px) {
-            .publication-title { font-size: 1.65rem !important; line-height: 1.25; }
+            .publication-title { font-size: 1.65rem !important; line-height: 1.25; margin-left: 0 !important; margin-right: 0 !important; }
+            .publication-title span { white-space: normal !important; }
+            .publication-title br { display: none; }
             #abstract .content { text-align: left !important; }
         }
         .katex-display { overflow-x: auto; overflow-y: hidden; padding: 2px 0; }
@@ -110,8 +112,8 @@
 <section class="hero">
     <div class="hero-body">
         <div class="container is-max-desktop has-text-centered">
-            <h1 class="title is-2 publication-title">
-                GE-BKCD: Generator-Exact Bilinear Koopman<br>Modelling and Control of Quadrotors on SE(3)
+            <h1 class="title is-2 publication-title" style="font-size: 2.2rem; margin-left: -4rem; margin-right: -4rem;">
+                <span style="white-space: nowrap;">Exact Input Coupling with Bounded Drift Residuals:</span> <br>Koopman Modeling and Control of Quadrotors
             </h1>
 
             <div class="is-size-5 publication-authors">
@@ -122,15 +124,14 @@
                 Department of Mechanical Engineering, Indian Institute of Science, Bengaluru
             </div>
             <div class="is-size-6 publication-authors mt-1">
-                Robotics: Science and Systems (RSS) 2027 &middot; under review
+                <a href="https://arxiv.org/abs/2612.28474" target="_blank">arXiv:2612.28474</a>
             </div>
 
             <div class="buttons is-centered mt-4">
-                <a href="static/pdfs/GE_BKCD_RSS.pdf" target="_blank" class="button is-dark is-rounded">
+                <a href="https://arxiv.org/pdf/2612.28474" target="_blank" class="button is-dark is-rounded">
                     <span class="icon"><i class="fas fa-file-pdf"></i></span><span>Paper</span>
                 </a>
-                <!-- TODO: replace with arXiv URL -->
-                <a href="#" class="button is-dark is-rounded">
+                <a href="https://arxiv.org/abs/2612.28474" target="_blank" class="button is-dark is-rounded">
                     <span class="icon"><i class="ai ai-arxiv"></i></span><span>arXiv</span>
                 </a>
                 <!-- TODO: replace with repository URL -->
@@ -582,11 +583,11 @@
                 <span class="icon"><i class="far fa-copy"></i></span><span>Copy</span>
             </button>
         </div>
-<pre class="mt-3"><code id="bibtex">@misc{sah2027gebkcd,
-  title  = {Generator-Exact Bilinear Koopman Modelling and Control of Quadrotors on SE(3)},
-  author = {Sah, Chandan Kumar and Keshavan, Jishnu},
-  year   = {2027},
-  note   = {Under review at Robotics: Science and Systems (RSS)}
+<pre class="mt-3"><code id="bibtex">@article{sah2026exact,
+  title={Exact Input Coupling with Bounded Drift Residuals: Koopman Modeling and Control of Quadrotors},
+  author={Sah, Chandan Kumar and Keshavan, Jishnu},
+  journal={arXiv preprint arXiv:2612.28474},
+  year={2026}
 }</code></pre>
     </div>
 </section>

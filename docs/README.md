@@ -7,7 +7,6 @@ Static page for GitHub Pages: open **Settings → Pages** and choose *Deploy fro
 - `static/videos/`: hardware flip (slow motion, white background), the ten hardware flight videos
   (`hw_<path>_<controller>.mp4`, 720p), the six simulation videos and the narrated video overview with
   its captions. Video posters are in `static/images/hw_posters/`.
-- `static/images/`, `static/pdfs/`: paper figures and the paper PDF.
+- `static/images/`: paper figures and video posters. The Paper and arXiv buttons link to arXiv.
 
-Before going public, look for `TODO` in `index.html` (arXiv, code and video links). The page
-names the authors and links the PDF, so keep it private while the paper is under double-blind review.
+Before going public, set the repository link of the "Code" button (the `TODO` in `index.html`).

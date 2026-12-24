@@ -1,12 +1,12 @@
-# GE-BKCD: Generator-Exact Bilinear Koopman Modelling and Control of Quadrotors on SE(3)
+# Exact Input Coupling with Bounded Drift Residuals: Koopman Modeling and Control of Quadrotors
 
 Code for the paper
 
-> **Generator-Exact Bilinear Koopman Modelling and Control of Quadrotors on SE(3)**
+> **Exact Input Coupling with Bounded Drift Residuals: Koopman Modeling and Control of Quadrotors**
 > Chandan Kumar Sah, Jishnu Keshavan. Indian Institute of Science, Bengaluru.
-> Under review at *Robotics: Science and Systems (RSS) 2027*.
+> arXiv preprint [arXiv:2612.28474](https://arxiv.org/abs/2612.28474), 2026.
 
-**Project page:** `docs/` (GitHub Pages). <!-- TODO: add the Pages URL and the arXiv link once public -->
+**Paper:** [arXiv:2612.28474](https://arxiv.org/abs/2612.28474) · **Project page:** `docs/` (GitHub Pages). <!-- TODO: add the Pages URL -->
 
 <p align="center"><img src="docs/static/images/model_structure.png" width="760" alt="Structure of the exact bilinear model"></p>
 
@@ -152,17 +152,16 @@ print(out['rms'], 'cm')
 
 `docs/` is a static site: Bulma and KaTeX from CDNs, with videos and images under `docs/static/`.
 To publish it, open **Settings → Pages** and choose *Deploy from a branch*, `main`, folder `/docs`.
-Before making it public, look for `TODO` in `docs/index.html` (arXiv and code links).
+Before making it public, set the repository link of the "Code" button (the `TODO` in `docs/index.html`).
 
 ## Citation
 
 ```bibtex
-@inproceedings{sah2027gebkcd,
-  title     = {Generator-Exact Bilinear Koopman Modelling and Control of Quadrotors on {SE(3)}},
-  author    = {Sah, Chandan Kumar and Keshavan, Jishnu},
-  booktitle = {Robotics: Science and Systems (RSS)},
-  year      = {2027},
-  note      = {Under review}
+@article{sah2026exact,
+  title={Exact Input Coupling with Bounded Drift Residuals: Koopman Modeling and Control of Quadrotors},
+  author={Sah, Chandan Kumar and Keshavan, Jishnu},
+  journal={arXiv preprint arXiv:2612.28474},
+  year={2026}
 }
 ```
 

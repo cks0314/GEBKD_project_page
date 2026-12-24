@@ -1,4 +1,4 @@
-"""GE-BKCD: Generator-Exact Bilinear Koopman Modelling and Control of Quadrotors on SE(3).
+"""Code for "Exact Input Coupling with Bounded Drift Residuals: Koopman Modeling and Control of Quadrotors" (arXiv:2612.28474).
 
 Modules
 -------

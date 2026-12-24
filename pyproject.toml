@@ -5,7 +5,7 @@ build-backend = "setuptools.build_meta"
 [project]
 name = "gebkcd"
 version = "1.0.0"
-description = "Generator-exact bilinear Koopman model and MPC of quadrotors on SE(3) (simulation code of the GE-BKCD paper)"
+description = "Exact input coupling with bounded drift residuals: Koopman model and MPC of quadrotors (paper code)"
 readme = "README.md"
 requires-python = ">=3.10"
 dependencies = ["numpy>=1.26", "scipy>=1.11"]

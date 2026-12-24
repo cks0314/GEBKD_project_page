@@ -1,6 +1,6 @@
 cff-version: 1.2.0
 message: "If you use this code, please cite the paper."
-title: "GE-BKCD: Generator-Exact Bilinear Koopman Modelling and Control of Quadrotors on SE(3)"
+title: "Exact Input Coupling with Bounded Drift Residuals: Koopman Modeling and Control of Quadrotors"
 authors:
   - family-names: Sah
     given-names: Chandan Kumar
@@ -11,12 +11,13 @@ authors:
 version: 1.0.0
 date-released: 2026-12-10
 preferred-citation:
-  type: conference-paper
-  title: "Generator-Exact Bilinear Koopman Modelling and Control of Quadrotors on SE(3)"
+  type: article
+  title: "Exact Input Coupling with Bounded Drift Residuals: Koopman Modeling and Control of Quadrotors"
   authors:
     - family-names: Sah
       given-names: Chandan Kumar
     - family-names: Keshavan
       given-names: Jishnu
-  year: 2027
-  notes: "Under review at Robotics: Science and Systems (RSS) 2027"
+  journal: "arXiv preprint arXiv:2612.28474"
+  year: 2026
+  url: "https://arxiv.org/abs/2612.28474"
