@@ -1,8 +1,8 @@
-# GE-BKCD: Generator-Exact Bilinear Koopman Modelling and Control of Quadrotors on SE(3)
+# Exact Input Coupling with Bounded Drift Residuals: Koopman Modeling and Control of Quadrotors
 
 Code for the paper
 
-> **Generator-Exact Bilinear Koopman Modelling and Control of Quadrotors on SE(3)**
+> **Exact Input Coupling with Bounded Drift Residuals: Koopman Modeling and Control of Quadrotors**
 > Chandan Kumar Sah, Jishnu Keshavan. Indian Institute of Science, Bengaluru.
 > Under review at *Robotics: Science and Systems (RSS) 2027*.
 
@@ -157,12 +157,11 @@ Before making it public, look for `TODO` in `docs/index.html` (arXiv and code li
 ## Citation
 
 ```bibtex
-@inproceedings{sah2027gebkcd,
-  title     = {Generator-Exact Bilinear Koopman Modelling and Control of Quadrotors on {SE(3)}},
-  author    = {Sah, Chandan Kumar and Keshavan, Jishnu},
-  booktitle = {Robotics: Science and Systems (RSS)},
-  year      = {2027},
-  note      = {Under review}
+@article{sah2026exact,
+  title={Exact Input Coupling with Bounded Drift Residuals: Koopman Modeling and Control of Quadrotors},
+  author={Sah, Chandan Kumar and Keshavan, Jishnu},
+  journal={arXiv preprint arXiv:2612.28474},
+  year={2026}
 }
 ```
 
