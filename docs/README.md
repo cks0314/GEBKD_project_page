@@ -9,4 +9,4 @@ Static page for GitHub Pages: open **Settings → Pages** and choose *Deploy fro
   its captions. Video posters are in `static/images/hw_posters/`.
 - `static/images/`: paper figures and video posters. The Paper and arXiv buttons link to arXiv.
 
-Before going public, set the repository link of the "Code" button (the `TODO` in `index.html`).
+The "Code" button links to https://github.com/cks0314/GEBKD_project_page.

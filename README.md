@@ -6,7 +6,7 @@ Code for the paper
 > Chandan Kumar Sah, Jishnu Keshavan. Indian Institute of Science, Bengaluru.
 > arXiv preprint [arXiv:2612.28474](https://arxiv.org/abs/2612.28474), 2026.
 
-**Paper:** [arXiv:2612.28474](https://arxiv.org/abs/2612.28474) · **Project page:** `docs/` (GitHub Pages). <!-- TODO: add the Pages URL -->
+**Paper:** [arXiv:2612.28474](https://arxiv.org/abs/2612.28474) · **Code:** [github.com/cks0314/GEBKD_project_page](https://github.com/cks0314/GEBKD_project_page) · **Project page:** `docs/` (GitHub Pages)
 
 <p align="center"><img src="docs/static/images/model_structure.png" width="760" alt="Structure of the exact bilinear model"></p>
 
@@ -46,7 +46,7 @@ docs/                    project page (GitHub Pages)
 ## Installation
 
 ```bash
-git clone <this repository> && cd <repository>
+git clone https://github.com/cks0314/GEBKD_project_page.git && cd GEBKD_project_page
 python -m venv .venv && source .venv/bin/activate
 pip install -r requirements.txt
 ```
@@ -152,7 +152,7 @@ print(out['rms'], 'cm')
 
 `docs/` is a static site: Bulma and KaTeX from CDNs, with videos and images under `docs/static/`.
 To publish it, open **Settings → Pages** and choose *Deploy from a branch*, `main`, folder `/docs`.
-Before making it public, set the repository link of the "Code" button (the `TODO` in `docs/index.html`).
+The page's "Code" button links to this repository.
 
 ## Citation
 
